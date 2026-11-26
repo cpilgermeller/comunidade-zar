@@ -91,6 +91,7 @@ export async function Navbar() {
         <DarkNavItem href="/membros" icon={<Users size={15} />} label="Membros" />
         <DarkNavItem href="/mural" icon={<Briefcase size={15} />} label="Oportunidades" />
         <DarkNavItem href="/trilha" icon={<Sparkles size={15} />} label="Trilha de Evolução" />
+        <DarkNavItem href="/temas" icon={<Compass size={15} />} label="Base de Conhecimento" />
         <DarkNavItem href="/materiais" icon={<Gift size={15} />} label="Materiais Bônus" gold />
         <DarkNavItem href="/depoimentos" icon={<Heart size={15} />} label="Depoimentos" />
 
