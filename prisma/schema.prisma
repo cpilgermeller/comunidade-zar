@@ -278,6 +278,22 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 }
 
+// Temas de estudo: conteúdo vindo da Base de Conhecimento (arquivos .md).
+// draftMd = versão mais recente (só a admin vê). publishedMd = o que os alunos veem.
+model Tema {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  title           String
+  areas           String?   // separadas por vírgula, ex.: "revisional, busca e apreensão"
+  keywords        String?   // separadas por vírgula, para ligar a fundamentos/jurisprudências/discussões
+  draftMd         String
+  publishedMd     String?
+  publishedAt     DateTime?
+  sourceUpdatedAt String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
 model BonusMaterial {
   id           String   @id @default(cuid())
   title        String

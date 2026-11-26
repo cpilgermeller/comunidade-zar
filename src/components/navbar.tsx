@@ -8,13 +8,13 @@ import { NotificationBell } from './notification-bell'
 import {
   Home, MessageSquare, Users, Heart, Plus, Shield,
   Scale, BookOpen, LogOut, Zap, ExternalLink,
-  ChevronRight, Star, Sparkles, Briefcase, Bookmark, Gift,
+  ChevronRight, Star, Sparkles, Briefcase, Bookmark, Gift, Compass,
 } from 'lucide-react'
 
 export async function Navbar() {
   const session = await getSession()
 
-  const [categories, threadCount, jurisCount, fundamentoCount, usefulLinks, unreadCount] = await Promise.all([
+  const [categories, threadCount, jurisCount, fundamentoCount, usefulLinks, unreadCount, temaCount] = await Promise.all([
     db.category.findMany({ orderBy: { name: 'asc' }, include: { _count: { select: { threads: true } } } }),
     db.thread.count(),
     db.jurisprudence.count(),
@@ -23,6 +23,8 @@ export async function Navbar() {
     session
       ? db.notification.count({ where: { userId: session.userId, read: false } }).catch(() => 0)
       : Promise.resolve(0),
+    // Se a tabela Tema ainda não existir no banco, o menu continua funcionando.
+    db.tema.count({ where: { publishedMd: { not: null } } }).catch(() => 0),
   ])
 
   return (
@@ -50,6 +52,9 @@ export async function Navbar() {
 
         {/* Início */}
         <DarkNavItem href="/" icon={<Home size={15} />} label="Início" />
+
+        {/* Temas de estudo */}
+        <DarkNavItem href="/temas" icon={<Compass size={15} />} label="Temas de estudo" count={temaCount} gold />
 
         {/* Discussões */}
         <div>
