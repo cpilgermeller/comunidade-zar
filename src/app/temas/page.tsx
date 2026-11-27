@@ -4,7 +4,7 @@ import { Navbar } from '@/components/navbar'
 import { formatDate } from '@/lib/utils'
 import { normalize, parseAreas, summarize } from '@/lib/temas'
 import Link from 'next/link'
-import { Compass, Search, ChevronRight } from 'lucide-react'
+import { Compass, Search, ChevronRight, Plus } from 'lucide-react'
 
 export default async function TemasPage({
   searchParams,
@@ -37,16 +37,27 @@ export default async function TemasPage({
       <Navbar />
       <main className="flex-1 overflow-y-auto">
         <div className="max-w-5xl mx-auto px-6 py-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-9 h-9 bg-brand-100 rounded-lg flex items-center justify-center">
-              <Compass size={18} className="text-brand-800" />
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-brand-100 rounded-lg flex items-center justify-center">
+                <Compass size={18} className="text-brand-800" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-gray-900">Temas de estudo</h1>
+                <p className="text-sm text-gray-500">
+                  O que a Camila ensina, organizado por assunto. Comece por aqui antes de abrir uma dúvida.
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Temas de estudo</h1>
-              <p className="text-sm text-gray-500">
-                O que a Camila ensina, organizado por assunto. Comece por aqui antes de abrir uma dúvida.
-              </p>
-            </div>
+            {isAdmin && (
+              <Link
+                href="/temas/novo"
+                className="flex items-center gap-1.5 bg-brand-800 text-white text-xs font-medium px-3 py-2 rounded-lg hover:bg-brand-900 transition-colors"
+              >
+                <Plus size={13} />
+                Novo tema
+              </Link>
+            )}
           </div>
 
           {isAdmin && (
