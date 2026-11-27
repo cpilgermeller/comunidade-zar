@@ -4,7 +4,12 @@
  * Run: node --env-file=.env scripts/importar-aulas.mjs
  */
 import { createClient } from '@libsql/client'
+import { marked } from 'marked'
 import 'dotenv/config'
+
+function md2html(text) {
+  return marked.parse(text, { async: false })
+}
 
 const client = createClient({
   url: process.env.DATABASE_URL,
@@ -670,7 +675,7 @@ for (const f of fundamentos) {
   await client.execute({
     sql: `INSERT INTO "Fundamento" (id, title, allegationType, body, isOfficial, authorId, createdAt, updatedAt)
           VALUES (?, ?, ?, ?, 1, ?, ?, ?)`,
-    args: [id, f.title, f.allegationType, f.body, adminId, now, now],
+    args: [id, f.title, f.allegationType, md2html(f.body), adminId, now, now],
   })
   console.log(`  ✓ criado: ${f.title}`)
 }
