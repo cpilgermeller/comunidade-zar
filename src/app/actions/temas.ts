@@ -51,6 +51,30 @@ export async function createTema(_: unknown, formData: FormData) {
   redirect(`/temas/${slug}`)
 }
 
+export async function updateTema(id: string, _: unknown, formData: FormData) {
+  const session = await getSession()
+  if (session?.role !== 'admin') return { error: 'Sem permissão.' }
+
+  const title = (formData.get('title') as string)?.trim()
+  const areas = (formData.get('areas') as string)?.trim() || null
+  const keywords = (formData.get('keywords') as string)?.trim() || null
+  const content = (formData.get('content') as string)?.trim()
+
+  if (!title) return { error: 'Título obrigatório.' }
+  if (!content) return { error: 'Conteúdo obrigatório.' }
+
+  await db.tema.update({
+    where: { id },
+    data: { title, areas, keywords, draftMd: content, updatedAt: new Date() },
+  })
+
+  revalidatePath('/temas')
+  revalidatePath(`/temas/[slug]`)
+
+  const tema = await db.tema.findUnique({ where: { id }, select: { slug: true } })
+  redirect(`/temas/${tema!.slug}`)
+}
+
 export async function publishTema(id: string) {
   const session = await getSession()
   if (session?.role !== 'admin') return

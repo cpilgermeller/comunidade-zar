@@ -69,5 +69,15 @@ export function renderMarkdown(md: string, temaLinks?: Map<string, string>): str
       return title ? `[${title}](/temas/${slug})` : `\`${slug}\``
     })
   }
-  return marked.parse(src, { async: false }) as string
+
+  const renderer = new marked.Renderer()
+  renderer.code = ({ text, lang }) => {
+    if (lang === 'diagram') {
+      return `<div class="not-prose my-4 overflow-x-auto rounded-xl border border-brand-100 bg-gradient-to-br from-brand-50/60 to-white p-4">${text}</div>`
+    }
+    const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    return `<pre><code class="language-${lang ?? ''}">${escaped}</code></pre>`
+  }
+
+  return marked.parse(src, { async: false, renderer }) as string
 }

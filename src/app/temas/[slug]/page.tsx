@@ -82,7 +82,7 @@ export default async function TemaDetailPage({ params }: { params: Promise<{ slu
                 {pending > 0 ? `, com ${pending} contribuição${pending > 1 ? 'ões' : ''} marcada${pending > 1 ? 's' : ''} como não revisada${pending > 1 ? 's' : ''}` : ''}.
                 As seções com a etiqueta “só você vê” não aparecem para os alunos.
               </p>
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-wrap">
                 {(isDraft || hasUnpublished) && (
                   <form action={publishTema.bind(null, tema.id)}>
                     <button type="submit" className="text-xs font-semibold bg-brand-800 hover:bg-brand-900 text-white px-3 py-1.5 rounded-lg transition-colors">
@@ -90,6 +90,12 @@ export default async function TemaDetailPage({ params }: { params: Promise<{ slu
                     </button>
                   </form>
                 )}
+                <Link
+                  href={`/temas/${slug}/editar`}
+                  className="text-xs font-medium border border-amber-300 text-amber-900 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors"
+                >
+                  Editar
+                </Link>
                 {!isDraft && (
                   <form action={unpublishTema.bind(null, tema.id)}>
                     <button type="submit" className="text-xs font-medium border border-amber-300 text-amber-900 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors">
