@@ -43,7 +43,7 @@ export default async function TemasPage({
                 <Compass size={18} className="text-brand-800" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">Temas de estudo</h1>
+                <h1 className="text-xl font-bold text-gray-900">Base de Conhecimento</h1>
                 <p className="text-sm text-gray-500">
                   O que a Camila ensina, organizado por assunto. Comece por aqui antes de abrir uma dúvida.
                 </p>
