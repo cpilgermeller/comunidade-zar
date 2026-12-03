@@ -8,7 +8,7 @@ import { NotificationBell } from './notification-bell'
 import {
   Home, MessageSquare, Users, Heart, Plus, Shield,
   Scale, BookOpen, LogOut, Zap, ExternalLink,
-  ChevronRight, Star, Sparkles, Briefcase, Bookmark, Gift, Compass,
+  ChevronRight, Star, Sparkles, Briefcase, Bookmark, Gift, Compass, LayoutDashboard,
 } from 'lucide-react'
 
 export async function Navbar() {
@@ -121,6 +121,9 @@ export async function Navbar() {
             <p className="text-[9px] font-bold uppercase tracking-widest px-3 mb-2" style={{ color: 'rgba(255,255,255,0.25)' }}>Admin</p>
             <Link href="/admin" className="nav-item-gold flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold">
               <Shield size={15} /> Painel Admin
+            </Link>
+            <Link href="/admin/central" className="nav-item-gold flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold mt-1">
+              <LayoutDashboard size={15} /> Central ZAR
             </Link>
           </div>
         )}

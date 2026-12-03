@@ -1,0 +1,70 @@
+// Textos das mensagens de WhatsApp da Central ZAR.
+// Para mudar um texto, edite aqui (ou edite direto no painel antes de enviar).
+// {nome} vira o primeiro nome do aluno.
+
+export type Motivo =
+  | 'boas_vindas_comunidade'
+  | 'boas_vindas_gratuito'
+  | 'limite_gratuito'
+  | 'teste_encerrado'
+  | 'pagamento_pendente_calc'
+  | 'acesso_expirando_comunidade'
+
+export const MOTIVOS: Record<Motivo, { titulo: string; produto: 'comunidade' | 'calculadora'; cor: string }> = {
+  boas_vindas_comunidade: { titulo: 'Boas-vindas · Comunidade', produto: 'comunidade', cor: '#9f1030' },
+  boas_vindas_gratuito: { titulo: 'Boas-vindas · Cadastro gratuito', produto: 'calculadora', cor: '#1d4ed8' },
+  limite_gratuito: { titulo: 'Usou todos os cálculos grátis', produto: 'calculadora', cor: '#d97706' },
+  teste_encerrado: { titulo: 'Teste encerrado', produto: 'calculadora', cor: '#b45309' },
+  pagamento_pendente_calc: { titulo: 'Assinatura com pagamento pendente', produto: 'calculadora', cor: '#dc2626' },
+  acesso_expirando_comunidade: { titulo: 'Acesso à comunidade acabando', produto: 'comunidade', cor: '#7c3aed' },
+}
+
+const TEXTOS: Record<Motivo, string> = {
+  boas_vindas_comunidade:
+    'Oi, {nome}! Aqui é a Camila. Que bom ter você na Comunidade ZAR. 🎉\n\n' +
+    'Você vai receber no seu e-mail o link para criar a senha do fórum. Qualquer dificuldade para entrar, me chama aqui.',
+  boas_vindas_gratuito:
+    'Oi, {nome}! Aqui é a Camila, da ZAR Calc. Vi que você criou sua conta. Seja bem-vindo(a)!\n\n' +
+    'Uma dica para começar: faça o primeiro cálculo com um contrato real que você tem em mãos. Em poucos minutos você vê a diferença entre o que o banco cobrou e o que é devido.\n\n' +
+    'Se travar em alguma etapa, me chama aqui.',
+  limite_gratuito:
+    'Oi, {nome}! Vi que você já usou todos os cálculos gratuitos da ZAR Calc. Sinal de que a ferramenta está entrando na sua rotina. 😊\n\n' +
+    'Para continuar calculando, é só escolher um plano. Quer que eu te mande o link e te ajude a escolher o que faz mais sentido para o volume do seu escritório?',
+  teste_encerrado:
+    'Oi, {nome}! Seu período de teste da ZAR Calc terminou.\n\n' +
+    'Conseguiu testar com algum caso? Se quiser continuar usando, posso te mandar o link do plano. E se ficou alguma dúvida sobre a ferramenta, me conta, que eu te ajudo.',
+  pagamento_pendente_calc:
+    'Oi, {nome}! Tudo bem? Vi que o pagamento da sua assinatura da ZAR Calc não foi concluído e o acesso pode ser interrompido.\n\n' +
+    'Às vezes é só o cartão que venceu. Quer que eu te mande o link para atualizar?',
+  acesso_expirando_comunidade:
+    'Oi, {nome}! Passando para avisar que seu acesso à Comunidade ZAR vence em {data}.\n\n' +
+    'Se quiser continuar com a gente, me avisa que eu te mando o link de renovação.',
+}
+
+export function primeiroNome(nome: string | null | undefined): string {
+  const n = (nome ?? '').trim().split(/\s+/)[0] ?? ''
+  if (!n) return ''
+  return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase()
+}
+
+export function montarMensagem(motivo: Motivo, nome: string, extra: Record<string, string> = {}): string {
+  let texto = TEXTOS[motivo].replace(/\{nome\}/g, primeiroNome(nome) || 'tudo bem')
+  for (const [k, v] of Object.entries(extra)) texto = texto.replace(new RegExp(`\\{${k}\\}`, 'g'), v)
+  return texto
+}
+
+/** Número no formato do wa.me (só dígitos, com 55). */
+export function telefoneWhatsapp(tel: string | null | undefined): string | null {
+  let d = (tel ?? '').replace(/\D/g, '')
+  if (!d) return null
+  if (d.startsWith('0')) d = d.replace(/^0+/, '')
+  if (d.length === 10 || d.length === 11) d = '55' + d
+  if (d.length < 12 || d.length > 13) return null
+  return d
+}
+
+export function linkWhatsapp(tel: string | null | undefined, mensagem: string): string | null {
+  const n = telefoneWhatsapp(tel)
+  if (!n) return null
+  return `https://wa.me/${n}?text=${encodeURIComponent(mensagem)}`
+}

@@ -309,3 +309,42 @@ model BonusMaterial {
   authorId     String
   author       User     @relation(fields: [authorId], references: [id])
 }
+
+// ── Central ZAR ─────────────────────────────────────────────────────────────
+// Registro de todo evento recebido da Kiwify (comunidade e calculadora).
+model Venda {
+  id          String   @id @default(cuid())
+  orderId     String?
+  evento      String
+  produto     String   // comunidade | calculadora | outro
+  produtoId   String?
+  produtoNome String?
+  email       String
+  nome        String?
+  telefone    String?
+  valorCentavos Int?
+  status      String   // processado | ignorado | erro
+  detalhe     String?
+  theMembers  String   @default("nao_aplica") // pendente | liberado | nao_aplica
+  createdAt   DateTime @default(now())
+
+  @@index([email])
+  @@index([createdAt])
+}
+
+// Fila de mensagens de WhatsApp (envio semiautomático pelo painel).
+model Contato {
+  id        String    @id @default(cuid())
+  chave     String    @unique // motivo:email[:referência] — evita mensagem repetida
+  produto   String    // comunidade | calculadora
+  motivo    String
+  nome      String
+  email     String
+  telefone  String?
+  mensagem  String
+  status    String    @default("pendente") // pendente | enviado | ignorado
+  createdAt DateTime  @default(now())
+  enviadoEm DateTime?
+
+  @@index([status])
+}
