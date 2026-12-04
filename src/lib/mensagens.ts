@@ -22,7 +22,8 @@ export const MOTIVOS: Record<Motivo, { titulo: string; produto: 'comunidade' | '
 const TEXTOS: Record<Motivo, string> = {
   boas_vindas_comunidade:
     'Oi, {nome}! Aqui é a Camila. Que bom ter você na Comunidade ZAR. 🎉\n\n' +
-    'Você vai receber no seu e-mail o link para criar a senha do fórum. Qualquer dificuldade para entrar, me chama aqui.',
+    'Seu acesso ao fórum já está liberado. Crie sua senha neste link (vale por 7 dias):\n{link}\n\n' +
+    'Depois é só entrar com o seu e-mail. Qualquer dificuldade, me chama aqui.',
   boas_vindas_gratuito:
     'Oi, {nome}! Aqui é a Camila, da ZAR Calc. Vi que você criou sua conta. Seja bem-vindo(a)!\n\n' +
     'Uma dica para começar: faça o primeiro cálculo com um contrato real que você tem em mãos. Em poucos minutos você vê a diferença entre o que o banco cobrou e o que é devido.\n\n' +

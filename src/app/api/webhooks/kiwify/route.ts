@@ -93,7 +93,9 @@ export async function POST(req: NextRequest) {
           create: {
             chave: `boas_vindas_comunidade:${ev.email}`, produto: 'comunidade', motivo: 'boas_vindas_comunidade',
             nome: user.name, email: ev.email, telefone: ev.telefone,
-            mensagem: montarMensagem('boas_vindas_comunidade', user.name),
+            mensagem: montarMensagem('boas_vindas_comunidade', user.name, {
+              link: `${(process.env.NEXT_PUBLIC_BASE_URL ?? '').replace(/\/$/, '')}/definir-senha?token=${token}`,
+            }),
           },
         })
         await registrar('processado', detalhe, 'pendente')
