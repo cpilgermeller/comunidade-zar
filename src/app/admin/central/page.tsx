@@ -108,9 +108,10 @@ export default async function CentralPage() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
                   <Numero rotulo="Assinantes" valor={calc.pagos} destaque="#1d4ed8" />
-                  <Numero rotulo="Em teste" valor={calc.emTeste} />
+                  <Numero rotulo="Teste com cartão" valor={calc.testeCartao} destaque="#0891b2" dica="Viram assinantes sozinhos ao fim dos 7 dias" />
+                  <Numero rotulo="Teste grátis (antigo)" valor={calc.emTeste} />
                   <Numero rotulo="Esgotaram o grátis" valor={calc.trialEsgotado} destaque={calc.trialEsgotado ? '#d97706' : undefined} />
                   <Numero rotulo="Teste encerrado" valor={calc.trialExpirado} />
                   <Numero rotulo="Pagamento pendente" valor={calc.pendentes.length} destaque={calc.pendentes.length ? '#dc2626' : undefined} />

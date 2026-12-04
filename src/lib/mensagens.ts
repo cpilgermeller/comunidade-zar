@@ -9,6 +9,9 @@ export type Motivo =
   | 'teste_encerrado'
   | 'pagamento_pendente_calc'
   | 'acesso_expirando_comunidade'
+  | 'boas_vindas_teste_cartao'
+  | 'teste_sem_uso'
+  | 'boas_vindas_compra_calc'
 
 export const MOTIVOS: Record<Motivo, { titulo: string; produto: 'comunidade' | 'calculadora'; cor: string }> = {
   boas_vindas_comunidade: { titulo: 'Boas-vindas · Comunidade', produto: 'comunidade', cor: '#9f1030' },
@@ -17,6 +20,9 @@ export const MOTIVOS: Record<Motivo, { titulo: string; produto: 'comunidade' | '
   teste_encerrado: { titulo: 'Teste encerrado', produto: 'calculadora', cor: '#b45309' },
   pagamento_pendente_calc: { titulo: 'Assinatura com pagamento pendente', produto: 'calculadora', cor: '#dc2626' },
   acesso_expirando_comunidade: { titulo: 'Acesso à comunidade acabando', produto: 'comunidade', cor: '#7c3aed' },
+  boas_vindas_teste_cartao: { titulo: 'Boas-vindas · Teste de 7 dias', produto: 'calculadora', cor: '#1d4ed8' },
+  teste_sem_uso: { titulo: 'No teste e ainda sem cálculos', produto: 'calculadora', cor: '#0891b2' },
+  boas_vindas_compra_calc: { titulo: 'Boas-vindas · Comprou a calculadora', produto: 'calculadora', cor: '#1e3a5f' },
 }
 
 const TEXTOS: Record<Motivo, string> = {
@@ -40,6 +46,17 @@ const TEXTOS: Record<Motivo, string> = {
   acesso_expirando_comunidade:
     'Oi, {nome}! Passando para avisar que seu acesso à Comunidade ZAR vence em {data}.\n\n' +
     'Se quiser continuar com a gente, me avisa que eu te mando o link de renovação.',
+  boas_vindas_teste_cartao:
+    'Oi, {nome}! Aqui é a Camila, da ZAR Calc. Seja bem-vindo(a)! Seus 7 dias de teste já começaram.\n\n' +
+    'Uma dica para aproveitar bem: faça o primeiro cálculo hoje, com um contrato real que você tem em mãos. Em poucos minutos você vê a diferença entre o que o banco cobrou e o que é devido.\n\n' +
+    'Se travar em alguma etapa, me chama aqui.',
+  teste_sem_uso:
+    'Oi, {nome}! Vi que você ainda não fez nenhum cálculo na ZAR Calc, e seu teste termina em {data}.\n\n' +
+    'Quer uma ajuda para fazer o primeiro? Me manda o contrato (pode ser foto) que eu te mostro o caminho em poucos minutos.',
+  boas_vindas_compra_calc:
+    'Oi, {nome}! Aqui é a Camila. Obrigada por assinar a ZAR Calc! 🎉\n\n' +
+    'Crie sua senha neste link (vale por 7 dias):\n{link}\n\n' +
+    'Depois é só entrar com o seu e-mail. Qualquer dúvida, me chama aqui.',
 }
 
 export function primeiroNome(nome: string | null | undefined): string {

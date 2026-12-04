@@ -11,10 +11,10 @@ export type AlunoCalc = {
   whatsapp: string | null
   ativo: boolean
   criado_em: string | null
-  origem: 'kiwify' | 'cadastro'
+  origem: 'kiwify' | 'stripe' | 'cadastro'
   plano: string
   status: string | null
-  situacao: 'trial_nao_iniciado' | 'trial_ativo' | 'trial_esgotado' | 'trial_expirado' | 'pago_ativo' | 'pagamento_pendente' | 'cancelado'
+  situacao: 'teste_cartao' | 'trial_nao_iniciado' | 'trial_ativo' | 'trial_esgotado' | 'trial_expirado' | 'pago_ativo' | 'pagamento_pendente' | 'cancelado'
   trial_expira_em: string | null
   periodo_expira_em: string | null
   calculos_total: number
@@ -41,6 +41,28 @@ export async function buscarCalc(): Promise<CalcResultado> {
     return { ok: true, alunos: data.alunos ?? [], limiteTrial: data.limite_trial ?? 10 }
   } catch (err) {
     return { ok: false, erro: `Não consegui falar com a calculadora: ${String(err).slice(0, 200)}` }
+  }
+}
+
+/** Pede à calculadora um link de criar senha (válido 7 dias) para o aluno. */
+export async function gerarLinkCalc(email: string): Promise<string | null> {
+  const base = (process.env.CALC_API_URL ?? '').replace(/\/$/, '')
+  const token = process.env.INTEGRACAO_TOKEN
+  if (!base || !token) return null
+  try {
+    const res = await fetch(`${base}/api/integracao/link-acesso`, {
+      method: 'POST',
+      headers: { 'X-Integracao-Token': token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, dias: 7 }),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
+    })
+    if (!res.ok) return null
+    const data = await res.json()
+    const front = (process.env.CALC_FRONTEND_URL ?? '').replace(/\/$/, '')
+    return front && data.token ? `${front}/redefinir-senha?token=${data.token}` : (data.link ?? null)
+  } catch {
+    return null
   }
 }
 
@@ -82,6 +104,7 @@ export function resumoCalc(alunos: AlunoCalc[], agora = new Date()) {
     total: alunos.length,
     pagos: pagos.length,
     porPlano: ['silver', 'gold', 'diamond'].map((p) => ({ plano: p, qtd: pagos.filter((a) => a.plano === p).length })),
+    testeCartao: por('teste_cartao').length,
     emTeste: por('trial_ativo').length + por('trial_nao_iniciado').length,
     trialEsgotado: por('trial_esgotado').length,
     trialExpirado: por('trial_expirado').length,
@@ -117,7 +140,7 @@ export async function conferirVendasCalc(alunos: AlunoCalc[], agora = new Date()
 
 // ── Fila de mensagens ───────────────────────────────────────────────────────
 
-type NovoContato = { chave: string; produto: string; motivo: Motivo; nome: string; email: string; telefone: string | null; extra?: Record<string, string> }
+type NovoContato = { chave: string; produto: string; motivo: Motivo; nome: string; email: string; telefone: string | null; extra?: Record<string, string>; precisaLink?: boolean }
 
 function candidatosCalc(alunos: AlunoCalc[], agora: Date): NovoContato[] {
   const out: NovoContato[] = []
@@ -134,6 +157,19 @@ function candidatosCalc(alunos: AlunoCalc[], agora: Date): NovoContato[] {
     }
     if (a.situacao === 'trial_expirado' && a.trial_expira_em && agora.getTime() - new Date(a.trial_expira_em).getTime() <= 30 * DIA) {
       out.push({ ...base, chave: `teste_encerrado:${a.email}`, motivo: 'teste_encerrado' })
+    }
+    if (a.situacao === 'teste_cartao' && criadoHa(a) < 2 * DIA) {
+      out.push({ ...base, chave: `boas_vindas_teste_cartao:${a.email}`, motivo: 'boas_vindas_teste_cartao' })
+    }
+    if (a.situacao === 'teste_cartao' && a.calculos_total === 0 && criadoHa(a) >= 2 * DIA &&
+        a.trial_expira_em && new Date(a.trial_expira_em) > agora) {
+      out.push({
+        ...base, chave: `teste_sem_uso:${a.email}`, motivo: 'teste_sem_uso',
+        extra: { data: new Date(a.trial_expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) },
+      })
+    }
+    if (a.origem === 'kiwify' && criadoHa(a) <= 7 * DIA) {
+      out.push({ ...base, chave: `boas_vindas_compra_calc:${a.email}`, motivo: 'boas_vindas_compra_calc', precisaLink: true })
     }
     if (a.situacao === 'pagamento_pendente') {
       out.push({ ...base, chave: `pagamento_pendente_calc:${a.email}:${(a.periodo_expira_em ?? '').slice(0, 10)}`, motivo: 'pagamento_pendente_calc' })
@@ -164,6 +200,11 @@ export async function sincronizarContatos(alunosCalc: AlunoCalc[] | null, agora 
   )
   const novos = candidatos.filter((c) => !existentes.has(c.chave))
   for (const c of novos) {
+    if (c.precisaLink) {
+      const link = await gerarLinkCalc(c.email)
+      if (!link) continue // tenta de novo na próxima sincronização
+      c.extra = { ...c.extra, link }
+    }
     await db.contato.create({
       data: {
         chave: c.chave, produto: c.produto, motivo: c.motivo, nome: c.nome, email: c.email, telefone: c.telefone,

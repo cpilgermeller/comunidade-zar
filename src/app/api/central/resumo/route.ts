@@ -32,7 +32,8 @@ export async function GET(req: NextRequest) {
       ? {
           assinantes: calc.pagos,
           porPlano: calc.porPlano,
-          emTeste: calc.emTeste,
+          testeComCartao: calc.testeCartao,
+          testeGratisAntigo: calc.emTeste,
           esgotaramGratis: calc.trialEsgotado,
           testeEncerrado: calc.trialExpirado,
           pagamentoPendente: calc.pendentes.map((a) => ({ nome: a.nome, email: a.email, plano: a.plano })),
